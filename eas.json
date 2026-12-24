@@ -21,7 +21,7 @@
       },
       "env": {
         "EXPO_PUBLIC_APP_ENV": "development",
-        "EXPO_PUBLIC_API_URL": "https://your-dev-backend-domain.com/api"
+        "EXPO_PUBLIC_API_URL": "https://management-app-6i8e.onrender.com/"
       }
     },
     "production": {
@@ -31,7 +31,7 @@
       },
       "env": {
         "EXPO_PUBLIC_APP_ENV": "production",
-        "EXPO_PUBLIC_API_URL": "https://your-prod-backend-domain.com/api"
+        "EXPO_PUBLIC_API_URL": "https://management-app-6i8e.onrender.com/api"
       }
     }
   },
