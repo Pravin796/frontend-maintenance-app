@@ -839,7 +839,7 @@ export default function DashboardScreen({
                   onPress={() => {
                     Alert.alert(
                       'Raise Complaint',
-                      'Please contact the facility manager at +91 98765 43210 or leave a message with society reception.',
+                      'Please contact the facility manager at +91 9925708020 or leave a message with society reception.',
                       [{ text: 'OK' }]
                     );
                   }}
