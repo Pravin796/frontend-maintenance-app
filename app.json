@@ -1,15 +1,24 @@
 {
   "expo": {
-    "name": "maintenance-app",
+    "name": "Residency Maintenance",
     "slug": "maintenance-app",
+    "scheme": "maintenanceapp",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FAF9F6"
+    },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.pravin.maintenanceapp"
     },
     "android": {
+      "package": "com.pravin.maintenanceapp",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -23,7 +32,14 @@
     "plugins": [
       "expo-secure-store",
       "expo-font",
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/icon.png",
+          "color": "#F57C00"
+        }
+      ]
     ]
   }
 }

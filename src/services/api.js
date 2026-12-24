@@ -6,10 +6,31 @@ import { tokenStorage } from './tokenStorage';
 export const api = axios.create({
   baseURL: ENV.API_URL,
   adapter: ['xhr', 'fetch'],
+  timeout: 30000,
   headers: {
     'Content-Type': 'application/json',
   },
 });
+
+const SENSITIVE_KEYS = new Set([
+  'password',
+  'currentPassword',
+  'newPassword',
+  'confirmPassword',
+  'temporaryPassword',
+  'token',
+]);
+
+const sanitizeForLog = (payload) => {
+  if (!payload || typeof payload !== 'object') return payload;
+  if (Array.isArray(payload)) return payload.map(sanitizeForLog);
+  return Object.fromEntries(
+    Object.entries(payload).map(([k, v]) => [
+      k,
+      SENSITIVE_KEYS.has(k) ? '[REDACTED]' : sanitizeForLog(v),
+    ])
+  );
+};
 
 let onUnauthorizedCallback = null;
 let onPasswordChangeRequiredCallback = null;
@@ -33,26 +54,32 @@ api.interceptors.request.use(
       // Continue request even if token lookup fails
     }
 
-    const method = (config.method || 'get').toUpperCase();
-    const fullUrl = `${config.baseURL || ''}${config.url || ''}`;
-    console.log(`[API Request] ${method} ${fullUrl}`, {
-      params: config.params,
-      data: config.data,
-    });
+    if (__DEV__) {
+      const method = (config.method || 'get').toUpperCase();
+      const fullUrl = `${config.baseURL || ''}${config.url || ''}`;
+      console.log(`[API Request] ${method} ${fullUrl}`, {
+        params: config.params,
+        data: sanitizeForLog(config.data),
+      });
+    }
 
     return config;
   },
   (error) => {
-    console.error('[API Request Error]', error);
+    if (__DEV__) {
+      console.error('[API Request Error]', error?.message || error);
+    }
     return Promise.reject(error);
   }
 );
 
 api.interceptors.response.use(
   (response) => {
-    const method = (response.config?.method || 'get').toUpperCase();
-    const fullUrl = `${response.config?.baseURL || ''}${response.config?.url || ''}`;
-    console.log(`[API Response] ${response.status} ${method} ${fullUrl}`, response.data);
+    if (__DEV__) {
+      const method = (response.config?.method || 'get').toUpperCase();
+      const fullUrl = `${response.config?.baseURL || ''}${response.config?.url || ''}`;
+      console.log(`[API Response] ${response.status} ${method} ${fullUrl}`, sanitizeForLog(response.data));
+    }
     return response;
   },
   async (error) => {
@@ -62,10 +89,12 @@ api.interceptors.response.use(
       : 'unknown url';
     const status = error.response?.status;
 
-    console.error(`[API Response Error] ${status || 'Error'} ${method} ${fullUrl}`, {
-      message: error.message,
-      data: error.response?.data,
-    });
+    if (__DEV__) {
+      console.error(`[API Response Error] ${status || 'Error'} ${method} ${fullUrl}`, {
+        message: error.message,
+        data: error.response?.data,
+      });
+    }
 
     // If 401 on an authenticated endpoint (not login or register), token is expired/invalid
     if (status === 401 && !fullUrl.includes('/auth/login') && !fullUrl.includes('/auth/register')) {
